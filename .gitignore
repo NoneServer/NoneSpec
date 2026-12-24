@@ -1,0 +1,6 @@
+__pycache__/
+.derleme/
+build/
+dist/
+*.spec
+NoneSpec_raporu_*.html
