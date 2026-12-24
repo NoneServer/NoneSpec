@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.2.1
+- Pencere başlığı sadeleştirildi, sol menüye @noneserver bağlantısı eklendi
+
 ## 1.2.0
 - Düzeltildi: Hyper-V köprüsü kullanılan bilgisayarlarda gerçek ethernet kartı görünmüyordu
 - Sanal ağ ve ses aygıtları gerçek donanımdan ayrıldı, kullanılmayan sanal bağdaştırıcılar gizlendi

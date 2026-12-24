@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="varlik/nonespec.svg" width="80" height="80" alt="NoneSpec">
+<img src="varlik/nonespec.svg" width="96" height="96" alt="NoneSpec">
 
 # NoneSpec
 
@@ -9,20 +9,59 @@
 [![Lisans: AGPL-3.0](https://img.shields.io/badge/lisans-AGPL--3.0-E5262E)](LICENSE)
 [![Son sürüm](https://img.shields.io/github/v/release/NoneServer/NoneSpec?label=s%C3%BCr%C3%BCm&color=2BB673)](https://github.com/NoneServer/NoneSpec/releases/latest)
 
-Bir [noneserver](https://noneserver.com) ürünüdür.
+Bir [@noneserver](https://noneserver.com) ürünüdür.
 
-<img src="docs/gorsel/yukseltme-rehberi.webp" alt="NoneSpec yükseltme rehberi" width="900">
+[İndir](https://github.com/NoneServer/NoneSpec/releases/latest) · [Özellikler](#özellikler) · [Testler](#testler) · [Rapor](#html-rapor) · [noneserver.com](https://noneserver.com)
+
+<img src="docs/gorsel/kapak.webp" alt="NoneSpec" width="900">
 
 </div>
 
-## Ne yapar?
+## Özellikler
 
-- **RAM yuvalarını gösterir:** kaç yuva var, hangisi boş, ne takılı, en fazla kaç GB, lehimli mi.
-- **Yükseltme rehberi sunar:** takılabilecek işlemciler, resmî RAM hızı, boş M.2 yuvaları, PCIe nesli, alınacak modül tipi.
-- **Anakart parçalarını listeler:** yonga seti, depolama, USB, ağ ve ses denetleyicileri, PCIe bağlantı hızları.
-- **Donanımı test eder:** işlemci, RAM, disk hızı, disk yüzeyi, ekran kartı ve ekran paneli.
-- **Sorunları söyler:** düşük hızda çalışan RAM, disk sağlığı, yıpranmış pil, son 30 günün donanım hataları.
-- **HTML rapor kaydeder.**
+| Bölüm | Ne gösterir? |
+|---|---|
+| **RAM** | Dolu ve boş yuvalar, takılı modüller, azami kapasite, çalışan hız, lehimli olup olmadığı |
+| **Yükseltme rehberi** | Takılabilecek işlemciler, resmî RAM hızı, boş M.2 yuvaları, alınacak modül tipi |
+| **Anakart parçaları** | Yonga seti, depolama, USB, ağ ve ses denetleyicileri, PCIe bağlantı hızları |
+| **Yuvalar ve bağlantılar** | Her yuvanın ve bağlantının ne işe yaradığı |
+| **İşlemci** | Kod adı, üretim teknolojisi, mikrokod, önbellek, komut setleri |
+| **Diskler ve pil** | Sağlık durumu, sıcaklık, çalışma süresi, yıpranma |
+| **Tespitler** | Düşük hızda çalışan RAM, donanım hataları, beklenmedik kapanmalar |
+
+### Bu bilgisayar ne kadar yükseltilebilir?
+
+Her parçanın şu anki durumu ve üst sınırı yan yana:
+
+<img src="docs/gorsel/yukseltme-rehberi.webp" alt="Yükseltme rehberi" width="900">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/gorsel/ozet.webp" alt="Özet sayfası"><br><b>Özet:</b> RAM yuvaları, canlı değerler ve tespitler</td>
+<td width="50%"><img src="docs/gorsel/yuvalar.webp" alt="Yuvalar ve bağlantılar"><br><b>Yuvalar:</b> hangisi boş, hangisi ne işe yarar</td>
+</tr>
+<tr>
+<td><img src="docs/gorsel/anakart-parcalari.webp" alt="Anakart parçaları"><br><b>Anakart parçaları:</b> denetleyiciler ve bağlantı hızları</td>
+<td><img src="docs/gorsel/testler.webp" alt="Testler"><br><b>Testler:</b> tek tek veya sırayla</td>
+</tr>
+</table>
+
+## Testler
+
+| Test | Nasıl çalışır? |
+|---|---|
+| İşlemci | Bütün çekirdekleri yükler, her hesabın sonucunu doğrular, yavaşlamayı yakalar |
+| RAM | Boş belleğe 6 farklı desen yazar, geri okuyup karşılaştırır |
+| Disk hızı | Windows önbelleğini atlayarak ölçer, yazdığı veriyi doğrular |
+| Disk yüzeyi | Diski yalnızca okuyarak bozuk bölge arar |
+| Ekran kartı | OpenGL ile yük bindirir, çizilen kareleri denetler |
+| Ekran paneli | Ölü piksel ve leke aramak için tam ekran düz renkler gösterir |
+
+## HTML rapor
+
+Tespitler, test sonuçları, yükseltme rehberi ve bütün donanım tek dosyada:
+
+<img src="docs/gorsel/rapor.webp" alt="HTML rapor" width="760">
 
 ## Kurulum
 
@@ -72,4 +111,4 @@ Yeni işlemci veya yonga seti eklemek için `yukseltme.py` içindeki tablolara s
 
 ## Lisans
 
-[AGPL-3.0](LICENSE)
+[AGPL-3.0](LICENSE). Geliştiren: [@noneserver](https://noneserver.com)

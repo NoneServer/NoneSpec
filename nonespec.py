@@ -23,7 +23,7 @@ from tkinter import filedialog, ttk
 import donanim_okuyucu as okuyucu
 import testler
 
-SURUM = "1.2.0"
+SURUM = "1.2.1"
 AD = "NoneSpec"
 SITE, DEPO = "https://noneserver.com", "https://github.com/NoneServer/NoneSpec"
 
@@ -54,7 +54,7 @@ class Uygulama(tk.Tk):
     def __init__(self):
         tk.Tk.__init__(self)
         self.olcek = max(1.0, self.winfo_fpixels("1i") / 96.0)
-        self.title(AD + "  |  noneserver.com")
+        self.title(AD)
         try:
             self.iconbitmap(default=varlik("nonespec.ico"))
         except tk.TclError:
@@ -133,7 +133,7 @@ class Uygulama(tk.Tk):
         self.dugme(alt, "Bilgileri yenile", self.yenile).pack(fill="x", pady=(0, self.px(6)))
         if not okuyucu.yonetici_mi():
             self.dugme(alt, "Yönetici olarak aç", self.yonetici_ac).pack(fill="x", pady=(0, self.px(6)))
-        self.baglanti(alt, "noneserver.com", SITE).pack(pady=(self.px(4), 0))
+        self.baglanti(alt, "@noneserver", SITE).pack(pady=(self.px(4), 0))
 
     def _govde(self):
         d = tk.Frame(self, bg=ZEMIN)
