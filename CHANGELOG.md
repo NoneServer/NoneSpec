@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 1.2.0
+- Düzeltildi: Hyper-V köprüsü kullanılan bilgisayarlarda gerçek ethernet kartı görünmüyordu
+- Sanal ağ ve ses aygıtları gerçek donanımdan ayrıldı, kullanılmayan sanal bağdaştırıcılar gizlendi
+- Yuva ve bağlantıların yanına ne işe yaradıkları yazıldı; arka panel ve anakart üstü ayrı listeleniyor
+- Yeni ikon
+
 ## 1.1.0
 - Yeni ad ve kimlik: NoneSpec
 - Yükseltme rehberi: RAM, işlemci, depolama ve ekran kartı için şu anki durum ve üst sınır

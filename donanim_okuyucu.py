@@ -67,6 +67,63 @@ YUVA_GENISLIK = {8: "x1", 9: "x2", 10: "x4", 11: "x8", 12: "x12", 13: "x16", 14:
 YUVA_DURUM = {3: "Boş", 4: "Dolu", 5: "Kullanılamaz"}
 
 
+# Bağlantı adına göre "bu ne işe yarar". Sıra önemli: ilk eşleşen kazanır.
+BAGLANTI = [(re.compile(k, re.I), a) for k, a in (
+    (r"usb.*(type.?c|_c\d*$|u32g2_c)|type.?c", "USB-C: telefon, harici disk ve yeni nesil aygıtlar"),
+    (r"lan.*usb|usb.*lan|rj-?45.*usb", "Ağ kablosu girişi ve USB bağlantıları (aynı blokta)"),
+    (r"(ps.?2|kbms|kb_ms|keyboard|mouse).*usb|usb.*(ps.?2|kbms|keyboard)", "Eski tip klavye/fare girişi ve USB bağlantıları"),
+    (r"ps.?2|kbms|kb_ms|keyboard|mouse", "Eski tip (yuvarlak) klavye ve fare girişi"),
+    (r"usb.*(3|u3|ss)", "Hızlı USB (3.x): harici disk ve USB bellek için bunu seçin"),
+    (r"usb", "USB: klavye, fare, yazıcı gibi aygıtlar"),
+    (r"lan|rj-?45|ethernet|network", "Ağ (ethernet) kablosu girişi"),
+    (r"hdmi", "HDMI: monitör veya TV (görüntü ve ses)"),
+    (r"display ?port|^dp|_dp", "DisplayPort: yüksek yenileme hızlı monitörler için"),
+    (r"dvi", "DVI: eski ve orta yaş monitörler (yalnızca görüntü)"),
+    (r"vga|d-?sub", "VGA: eski monitör ve projektörler (analog görüntü)"),
+    (r"thunderbolt|tbt", "Thunderbolt: çok hızlı disk, dock ve harici ekran kartı"),
+    (r"spdif|optical", "Dijital ses çıkışı: ses sistemi veya AV alıcı"),
+    (r"aafp|f_?audio|front.*audio|hd_?audio|jaud", "Kasa önündeki kulaklık/mikrofon girişinin kablosu"),
+    (r"line.?in", "Hat girişi: dışarıdan ses kaydı"), (r"mic", "Mikrofon girişi"),
+    (r"audio|line.?out|speaker.*out|headphone", "Ses girişleri: hoparlör, kulaklık, mikrofon"),
+    (r"m\.?2|ngff", "M.2: SSD veya Wi-Fi kartı"), (r"u\.2", "U.2: kurumsal SSD"),
+    (r"sata.*exp", "SATA Express: eski hızlı disk standardı, 2 SATA diski de alır"),
+    (r"sata|esata", "SATA: 2,5/3,5 inç disk, SSD veya optik sürücü"),
+    (r"(cpu|cha|sys|chassis|case|pwr|rear|aio|pump|w_).*(fan|pump)|fan", "Fan: işlemci soğutucusu veya kasa fanı bağlantısı"),
+    (r"e?atx.?12v|cpu.?pwr|12v|jpwr2", "İşlemcinin 4/8 pin güç kablosu"),
+    (r"e?atx.?pwr|atx|jpwr1|main.*power", "Anakartın 24 pin ana güç kablosu"),
+    (r"(f_?|front.?)?panel|jfp", "Kasa düğmeleri ve ışıkları: güç, reset, disk ışığı"),
+    (r"tpm|spi_tpm", "TPM güvenlik modülü yuvası (Windows 11 ve BitLocker için)"),
+    (r"clr|cmos|jbat", "BIOS ayarlarını sıfırlama köprüsü"),
+    (r"rgb|led|argb", "RGB ışık şeridi bağlantısı"), (r"com|serial", "Seri port: yazarkasa, barkod okuyucu, endüstriyel cihaz"),
+    (r"lpt|parallel|printer", "Paralel port: eski yazıcılar"), (r"speaker|spkr|buzzer", "Uyarı hoparlörü (bip sesi) bağlantısı"),
+    (r"intru", "Kasa kapağı açıldı algılayıcısı"), (r"therm|t_sensor", "Harici ısı algılayıcı bağlantısı"),
+)]
+PORT_TURU = {0x0D: "Klavye girişi", 0x0E: "Fare girişi", 0x10: "USB aygıtları", 0x1C: "Monitör çıkışı", 0x1D: "Ses bağlantısı",
+             0x1F: "Ağ kablosu girişi", 0x20: "SATA: disk, SSD veya optik sürücü", 0x21: "SAS: sunucu diski", 0x23: "Thunderbolt"}
+
+
+def baglanti_aciklama(ad, tur=None):
+    return next((a for k, a in BAGLANTI if k.search(ad)), PORT_TURU.get(tur, "Açıklaması yok; anakart kılavuzuna bakın"))
+
+
+def yuva_aciklama(d):
+    if "Key M" in d:
+        return "NVMe veya SATA SSD takılır."
+    if "Wi-Fi" in d or "Mini PCIe" in d:
+        return "Wi-Fi/Bluetooth kartı takılır."
+    if "Key B" in d:
+        return "SATA SSD veya mobil modem takılır."
+    if "x16" in d:
+        return "Ekran kartı yuvası."
+    if "x8" in d or "x4" in d:
+        return "NVMe adaptörü, 10 Gbit ağ kartı, yakalama kartı."
+    if "PCIe" in d:
+        return "Wi-Fi, ses, USB veya ağ kartı."
+    if "AGP" in d:
+        return "Eski ekran kartı yuvası."
+    return "Eski genişleme kartları." if "PCI" in d else ""
+
+
 # ------------------------------------------------------------------ SMBIOS okuma / çözme
 def smbios_ham():
     """Ham SMBIOS verisini döndürür: 8 baytlık başlık + tablo."""
@@ -117,7 +174,7 @@ class Yapi(object):
             return ""
         m = self.metinler[no - 1].strip()
         bos = ("to be filled by o.e.m.", "default string", "not specified", "none", "unknown", "o.e.m.",
-               "system product name", "system manufacturer", "not available", "n/a", "x.x", "undefined", "empty")
+               "system product name", "system manufacturer", "sku", "system version", "system serial number", "asset-1234567890", "not available", "n/a", "x.x", "undefined", "empty")
         return "" if m.lower() in bos or not m.strip("0 .-") else m
 
 
@@ -205,7 +262,7 @@ foreach($f in @(Get-PhysicalDisk)){ if($f){ $r=$f|Get-StorageReliabilityCounter;
 Y 'smart' (Get-WmiObject -Namespace $w MSStorageDriver_FailurePredictStatus) @('InstanceName','PredictFailure')
 Y 'birim' (Get-WmiObject Win32_LogicalDisk -Filter 'DriveType=3 or DriveType=2') @('DeviceID','VolumeName','FileSystem','Size','FreeSpace')
 Y 'ag' (Get-WmiObject Win32_NetworkAdapter | Where-Object {$_.PhysicalAdapter -and $_.PNPDeviceID -notlike 'ROOT*'}) @('Name','MACAddress','Speed','NetConnectionStatus','NetConnectionID','GUID')
-Y 'ses' (Get-WmiObject Win32_SoundDevice) @('Name','Status')
+Y 'ses' (Get-WmiObject Win32_SoundDevice) @('Name','Status','PNPDeviceID')
 Y 'kamera' (Get-WmiObject Win32_PnPEntity | Where-Object {$_.ConfigManagerErrorCode -eq 0 -and ($_.ClassGuid -eq '{ca3e7ab9-b4c3-4ae6-8251-579ef933890f}' -or $_.Service -eq 'usbvideo')}) @('Name','PNPDeviceID')
 Y 'yazici' (Get-WmiObject Win32_Printer | Where-Object {$_.PortName -notmatch '^(PORTPROMPT|nul|FILE|SHRFAX|XPSPort|Microsoft)' }) @('Name','PortName','Default')
 Y 'parca' (Get-WmiObject Win32_PnPEntity | Where-Object {$_.PNPDeviceID -like 'PCI\*'}) @('Name','Manufacturer','PNPDeviceID','CompatibleID')
@@ -293,7 +350,7 @@ def ag_kartlari():
         n = U(32768)
         for _ in range(4):
             t = ctypes.create_string_buffer(n.value)
-            c = f(0, 0x86, None, t, ctypes.byref(n))  # ağ geçidi dahil; anycast ve multicast hariç
+            c = f(0, 0x186, None, t, ctypes.byref(n))  # ağ geçidi ve IP'ye bağlı olmayan kartlar dahil
             if c != 111:
                 break
         if c:
@@ -320,23 +377,40 @@ def ag_bolumu(wmi, kartlar=None):
         kartlar = [{"guid": a.get("GUID", "").upper(), "ad": a.get("NetConnectionID", ""), "aciklama": a.get("Name", ""), "tip": 6,
                     "bagli": a.get("NetConnectionStatus") == "2", "hiz": sayi(a.get("Speed")), "ip": "", "gecit": "", "dns": "",
                     "mac": a.get("MACAddress", "")} for a in wmi.get("ag", [])]
+    gorulen = set(k["guid"] for k in kartlar)
+    for guid, a in fiziksel.items():  # Windows listesinde hiç görünmeyen gerçek kart
+        if guid not in gorulen:
+            kartlar = kartlar + [{"guid": guid, "ad": a.get("NetConnectionID", ""), "aciklama": a.get("Name", ""), "tip": 71 if re.search("wi-?fi|wireless|802.11", a.get("Name", ""), re.I) else 6,
+                                  "bagli": a.get("NetConnectionStatus") == "2", "hiz": sayi(a.get("Speed")), "ip": "", "gecit": "", "dns": "", "mac": a.get("MACAddress", "")}]
     asil, sanal = [], []
     for k in kartlar:
         if k["tip"] not in (6, 71, 243, 244):
             continue
-        gercek = not SANAL.search(k["aciklama"] + " " + k["ad"]) and (not fiziksel or k["guid"] in fiziksel)
-        (asil if gercek else sanal).append(k)
+        gercek = not SANAL.search(k["aciklama"] + " " + k["ad"]) and (k["guid"] in fiziksel if fiziksel else bool(k["mac"]))
+        (asil if gercek else sanal).append(dict(k))
+    # Hyper-V/VirtualBox köprüsü gerçek kartın IP'sini ve MAC'ini sanal karta taşır.
+    # MAC'i aynı olan sanal kart aslında gerçek bağlantıdır: IP bilgisini gerçek karta geri yaz.
+    for k in asil:
+        for v in sanal[:]:
+            if v["mac"] and v["mac"] == k["mac"] and v["bagli"]:
+                sanal.remove(v)
+                if v["ip"] and not k["ip"]:
+                    k.update(ip=v["ip"], gecit=v["gecit"], dns=v["dns"], bagli=True, uzerinden=v["ad"] or v["aciklama"])
     g = []
     for k in sorted(asil, key=lambda k: not k["bagli"]):
         tur = {71: "Wi-Fi", 6: "Ethernet"}.get(k["tip"], "Mobil geniş bant")
         durum = "Bağlı" if k["bagli"] else "Bağlı değil"
-        if k["bagli"] and k["hiz"]:
+        if k["bagli"] and 0 < k["hiz"] < 1 << 62:
             m = k["hiz"] / 1e6
             durum += ", " + ("%g Gbit/sn" % (m / 1000) if m >= 1000 else "%d Mbit/sn" % m).replace(".", ",")
-        g.append(("%s: %s" % (tur, k["aciklama"]), [("Durum", durum), ("Bağlantı adı", k["ad"]), ("IP adresi", k["ip"]),
-                                                   ("Ağ geçidi", k["gecit"]), ("DNS", k["dns"]), ("MAC", k["mac"])]))
+        g.append(("%s: %s" % (tur, k["aciklama"]), [
+            ("Durum", durum), ("Bağlantı adı", k["ad"]), ("IP adresi", k["ip"]), ("Ağ geçidi", k["gecit"]), ("DNS", k["dns"]), ("MAC", k["mac"]),
+            ("Sanal anahtar", "Trafik \"%s\" üzerinden geçiyor (Hyper-V köprüsü)" % k["uzerinden"] if k.get("uzerinden") else "")]))
+    if not asil:
+        g.append(("Ağ kartı", [("Durum", "Gerçek ağ kartı bulunamadı")]))
+    sanal = [k for k in sanal if k["bagli"] and k["ip"]]  # kullanılmayan sanal bağdaştırıcılar listeyi kalabalıklaştırmasın
     if sanal:
-        g.append(("Sanal ve Bluetooth bağdaştırıcılar", [(k["ad"] or "Bağdaştırıcı", "%s  -  %s" % (k["aciklama"], "Bağlı" if k["bagli"] else "Bağlı değil")) for k in sanal]))
+        g.append(("Sanal ağlar (gerçek donanım değil)", [(k["ad"] or "Bağdaştırıcı", "%s, IP %s" % (k["aciklama"], k["ip"])) for k in sanal]))
     return g
 
 
@@ -626,17 +700,25 @@ def topla(ham=None, wmi=None):
                 tip += " " + gen
             yuvalar.append((y.s(4) or "Adsız yuva", "%s  -  %s" % (tip, YUVA_DURUM.get(y.b(7), "Durumu bildirilmiyor"))))
     V["yuvalar"] = yuvalar
-    V["sata"] = sum(1 for y in yapilar if y.tip == 8 and (y.b(8) == 0x22 or "SATA" in (y.s(4) + y.s(6)).upper()))
+    V["sata"] = sum(1 for y in yapilar if y.tip == 8 and (y.b(8) == 0x20 or "SATA" in (y.s(4) + y.s(6)).upper()))
     V["bos_yuva"] = [a for a in yuvalar if a[1].endswith("Boş")]
-    portlar = [(y.s(6) or y.s(4), "Arka/dış bağlantı" if y.s(6) else "Anakart üstü bağlantı")
-               for y in yapilar if y.tip == 8 and (y.s(6) or y.s(4))]
-    B["yuva"] = [("PCIe / M.2 yuvaları", yuvalar), ("Bağlantı noktaları", portlar)]
+    dis, ic = [], []
+    for y in yapilar:
+        if y.tip == 8 and (y.s(6) or y.s(4)):
+            ad = y.s(6) or y.s(4)
+            (dis if y.s(6) else ic).append((ad, baglanti_aciklama(ad, y.b(8))))
+    B["yuva"] = [("PCIe / M.2 yuvaları", [(a, "%s. %s" % (d.replace("  -  ", ", "), yuva_aciklama(d))) for a, d in yuvalar]),
+                 ("Arka paneldeki / dışarıdaki bağlantılar", dis), ("Anakart üzerindeki bağlantılar", ic)]
 
     # --- Ağ, ses, pil
     gruplar = ag_bolumu(wmi)
-    sk = [("Ses", x.get("Name")) for x in wmi.get("ses", [])] + [("Kamera", x.get("Name")) for x in wmi.get("kamera", [])]
+    sanal_mi = lambda x: x.get("PNPDeviceID", "").upper().startswith(("ROOT\\", "SWD\\"))
+    sk = [("Ses", x.get("Name")) for x in wmi.get("ses", []) if not sanal_mi(x)] + [("Kamera", x.get("Name")) for x in wmi.get("kamera", [])]
     if sk:
         gruplar.append(("Ses ve kamera", sk))
+    ss = [("Yazılım", x.get("Name")) for x in wmi.get("ses", []) if sanal_mi(x)]
+    if ss:
+        gruplar.append(("Sanal ses aygıtları (gerçek donanım değil)", ss))
     if wmi.get("yazici"):
         gruplar.append(("Yazıcılar", [("Varsayılan yazıcı" if x.get("Default") == "True" else "Yazıcı", x.get("Name")) for x in wmi["yazici"]]))
     V["pil_saglik"] = None
@@ -650,6 +732,8 @@ def topla(ham=None, wmi=None):
             ("Fabrika kapasitesi", "%d mWh" % tas if tas else ""), ("Şu anki tam kapasite", "%d mWh" % tam if tam else ""),
             ("Pil sağlığı", "%%%d" % V["pil_saglik"] if V["pil_saglik"] else ""),
             ("Şarj döngüsü", dongu if sayi(dongu) else "")]))
+    elif not laptop:
+        gruplar.append(("Pil", [("Durum", "Masaüstü bilgisayar, pil yok")]))
     B["cevre"] = gruplar
 
     V["yukseltme"] = yukseltme.hesapla(V)

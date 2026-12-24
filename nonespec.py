@@ -23,7 +23,7 @@ from tkinter import filedialog, ttk
 import donanim_okuyucu as okuyucu
 import testler
 
-SURUM = "1.1.0"
+SURUM = "1.2.0"
 AD = "NoneSpec"
 SITE, DEPO = "https://noneserver.com", "https://github.com/NoneServer/NoneSpec"
 
@@ -42,7 +42,7 @@ YUKSELTME = {"acik": ("BOŞ YER VAR", "iyi"), "degisim": ("DEĞİŞTİRİLEBİL�
 SEVIYE = {"iyi": "İYİ", "dikkat": "DİKKAT", "kotu": "SORUN", "bilgi": "BİLGİ"}
 SAYFALAR = [("ozet", "Özet"), ("yukseltme", "Yükseltme rehberi"), ("ram", "RAM"), ("anakart", "Anakart ve BIOS"),
             ("parca", "Anakart parçaları"), ("islemci", "İşlemci"),
-            ("grafik", "Ekran kartı ve ekran"), ("disk", "Diskler"), ("yuva", "Genişleme yuvaları"),
+            ("grafik", "Ekran kartı ve ekran"), ("disk", "Diskler"), ("yuva", "Yuvalar ve bağlantılar"),
             ("cevre", "Ağ, ses, pil"), ("test", "Testler"), ("hakkinda", "Hakkında")]
 BOS_MESAJ = {
     "ram": "BIOS, RAM yuvası bilgisi vermiyor. Sanal makinelerde ve bazı eski BIOS'larda görülür.",
